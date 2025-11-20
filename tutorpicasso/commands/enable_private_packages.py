@@ -3,11 +3,11 @@ import subprocess
 from typing import Any, Dict
 
 import click
-from packaging.version import Version
 from tutor import config as tutor_config
 from tutor.__about__ import __version__ as tutor_version
 from tutor import utils as tutor_utils
 from tutor import fmt as tutor_fmt
+from tutorpicasso.helpers import is_pre_quince
 
 
 @click.command(name="enable-private-packages", help="Enable picasso private packages")
@@ -58,10 +58,8 @@ def handle_private_requirements_by_tutor_version(
         info (Dict[str, str]): A dictionary containing metadata about the requirement. Expected to have a "name" key.
         private_requirements_path (str): The directory path to store the private requirements.
     """
-    tutor_version_obj = Version(tutor_version)
-    quince_version_obj = Version("v17.0.0")
-
-    if tutor_version_obj < quince_version_obj:
+    # Only take the legacy path when we *know* Tutor < Quince.
+    if is_pre_quince(tutor_version):
         private_txt_path = f"{private_requirements_path}/private.txt"
         _enable_private_requirements_before_quince(info, private_txt_path)
     else:
